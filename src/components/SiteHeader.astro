@@ -1,0 +1,363 @@
+---
+import { Menu, X } from "@lucide/astro";
+import MotionToggle from "./MotionToggle.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import ThemeSelector from "./ThemeSelector.astro";
+import { siteConfig, type SectionsConfig } from "../config";
+import { withBase } from "../utils/url";
+
+const home = withBase("/");
+const path = Astro.url.pathname.replace(/\/+$/, "");
+const isHome = path === home.replace(/\/+$/, "");
+
+const sections: { key: keyof SectionsConfig; label: string }[] = [
+  { key: "about", label: "About" },
+  { key: "projects", label: "Projects" },
+  { key: "blog", label: "Blog" },
+  { key: "work", label: "Experience" },
+  { key: "education", label: "Education" },
+  { key: "hackathons", label: "Hackathons" },
+  { key: "contact", label: "Contact" },
+];
+
+const links = sections
+  .filter(({ key }) => siteConfig.sections[key])
+  .map(({ key, label }) => ({
+    id: key,
+    label,
+    href: isHome ? `#${key}` : `${home}#${key}`,
+    current: !isHome && path.startsWith(withBase(`/${key}`)),
+  }));
+---
+
+<header class="site-header" data-home={isHome ? "" : undefined}>
+  <div class="header-inner container-page">
+    <a class="site-logo" href={home} aria-current={isHome ? "page" : undefined}>
+      {siteConfig.name}
+    </a>
+
+    {
+      links.length > 0 && (
+        <nav class="site-nav" aria-label="Primary">
+          <button
+            class="menu-button btn btn-ghost gap-2 px-3"
+            type="button"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
+            <Menu class="menu-open size-5" aria-hidden="true" />
+            <X class="menu-close size-5" aria-hidden="true" />
+            <span>Menu</span>
+          </button>
+          <ul id="site-menu" class="site-menu header-popover" popover="auto">
+            {links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  data-section={link.id}
+                  aria-current={link.current ? "page" : undefined}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+
+    <div class="header-actions">
+      {!siteConfig.enableThemeSelector && <MotionToggle />}
+      {siteConfig.enableThemeSelector ? <ThemeSelector /> : <ThemeToggle />}
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 50;
+    padding-block-start: env(safe-area-inset-top);
+    background-color: color-mix(in oklab, var(--color-base-100) 82%, transparent);
+    border-block-end: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-block-size: var(--header-height);
+  }
+
+  .header-inner > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .site-logo {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    margin-inline-end: auto;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .menu-button {
+    anchor-name: --menu-button;
+  }
+  .menu-close,
+  .site-nav:has(.site-menu:is(:popover-open, .\:popover-open)) .menu-open {
+    display: none;
+  }
+  .site-nav:has(.site-menu:is(:popover-open, .\:popover-open)) .menu-close {
+    display: block;
+  }
+
+  .site-menu {
+    inset-block-start: var(--header-height);
+    inset-block-start: anchor(--menu-button bottom);
+    list-style: none;
+  }
+
+  .site-menu a {
+    display: flex;
+    align-items: center;
+    min-block-size: 3rem;
+    padding-inline: 1rem;
+    border-radius: 0.75rem;
+    font-weight: 500;
+  }
+
+  .site-menu a:hover {
+    background-color: color-mix(in oklab, var(--color-base-content) 8%, transparent);
+  }
+
+  .site-menu a:is([aria-current="page"], [aria-current="true"]) {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-primary);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
+  }
+
+  .site-header.is-wide .menu-button {
+    display: none;
+  }
+
+  .site-header.is-wide .site-nav {
+    margin-inline-end: 0.75rem;
+  }
+
+  .site-header.is-wide .site-menu {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    inline-size: auto;
+    max-inline-size: none;
+    block-size: auto;
+    max-block-size: none;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .site-header.is-wide .site-menu::backdrop {
+    display: none;
+  }
+
+  .site-header.is-wide .site-menu a {
+    min-block-size: 2.75rem;
+    padding-inline: 0.75rem;
+  }
+
+  .site-header.is-measuring :global(*) {
+    transition: none !important;
+  }
+
+  @media (forced-colors: active) {
+    .site-menu a:is([aria-current="page"], [aria-current="true"]) {
+      outline: 1px solid CanvasText;
+    }
+  }
+</style>
+
+<script>
+  if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+    import("@oddbird/popover-polyfill");
+  }
+
+  let cleanup: (() => void) | undefined;
+
+  function setupHeader() {
+    cleanup?.();
+    cleanup = undefined;
+
+    const header = document.querySelector<HTMLElement>(".site-header");
+    if (!header) return;
+    const inner = header.querySelector<HTMLElement>(".header-inner")!;
+    const menu = header.querySelector<HTMLElement>(".site-menu");
+    const motion = header.querySelector<HTMLButtonElement>(".motion-toggle")!;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const observers: { disconnect(): void }[] = [];
+
+    // Motion preference: reduced-motion users start paused; anyone can toggle.
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => {
+      const stored = localStorage.getItem("motion");
+      const paused = stored ? stored === "paused" : reduced.matches;
+      document.documentElement.toggleAttribute("data-motion-paused", paused);
+      motion.toggleAttribute("data-paused", paused);
+      const label = motion.querySelector(".motion-label");
+      if (label) label.textContent = paused ? "Play animations" : "Pause animations";
+      window.dispatchEvent(new CustomEvent("motionchange", { detail: paused }));
+    };
+    motion.hidden = false;
+    syncMotion();
+    motion.addEventListener(
+      "click",
+      () => {
+        const paused = document.documentElement.hasAttribute("data-motion-paused");
+        localStorage.setItem("motion", paused ? "playing" : "paused");
+        syncMotion();
+      },
+      { signal },
+    );
+    reduced.addEventListener("change", syncMotion, { signal });
+
+    if (menu) {
+      let lastWidth = 0;
+      const layout = () => {
+        const width = inner.clientWidth;
+        const wasWide = header.classList.contains("is-wide");
+        if (!wasWide && width <= lastWidth && lastWidth !== 0) return;
+        lastWidth = width;
+
+        const wasOpen = menu.hasAttribute("popover") && menu.matches(":popover-open");
+        header.classList.add("is-measuring", "is-wide");
+        menu.removeAttribute("popover");
+        const fits = inner.scrollWidth <= inner.clientWidth;
+        if (!fits) {
+          header.classList.remove("is-wide");
+          menu.setAttribute("popover", "auto");
+          if (wasOpen) menu.showPopover();
+        }
+        requestAnimationFrame(() => header.classList.remove("is-measuring"));
+      };
+
+      layout();
+      const resize = new ResizeObserver(layout);
+      resize.observe(header);
+      resize.observe(menu);
+      observers.push(resize);
+      document.fonts?.ready.then(() => {
+        if (signal.aborted) return;
+        lastWidth = 0;
+        layout();
+      });
+
+      const links = [...menu.querySelectorAll<HTMLAnchorElement>("a")];
+      links.forEach((link) =>
+        link.addEventListener(
+          "click",
+          () => {
+            if (menu.hasAttribute("popover") && menu.matches(":popover-open")) {
+              menu.hidePopover();
+            }
+          },
+          { signal },
+        ),
+      );
+
+      if (header.hasAttribute("data-home")) {
+        const setCurrent = (current: HTMLAnchorElement | null) => {
+          links.forEach((link) => {
+            if (link === current) link.setAttribute("aria-current", "true");
+            else link.removeAttribute("aria-current");
+          });
+        };
+
+        // Measured from layout so it also works while the menu popover is closed.
+        const targets = links
+          .map((link) => ({ link, el: document.getElementById(link.dataset.section ?? "") }))
+          .filter((t): t is { link: HTMLAnchorElement; el: HTMLElement } => Boolean(t.el));
+        let frame = 0;
+        // Keep a chosen link active until the user scrolls on their own.
+        let chosen = links.find((link) => link.hash === location.hash) ?? null;
+        const release = () => {
+          chosen = null;
+        };
+        links.forEach((link) =>
+          link.addEventListener(
+            "click",
+            () => {
+              chosen = link;
+              setCurrent(link);
+            },
+            { signal },
+          ),
+        );
+        for (const type of ["wheel", "touchmove", "keydown", "pointerdown"]) {
+          window.addEventListener(
+            type,
+            (event) => {
+              if (!header.contains(event.target as Node)) release();
+            },
+            { passive: true, signal },
+          );
+        }
+        const sync = () => {
+          frame = 0;
+          if (chosen) return setCurrent(chosen);
+          const root = document.documentElement;
+          const atEnd = scrollY + innerHeight >= root.scrollHeight - 2;
+          let current: HTMLAnchorElement | null = null;
+          for (const { link, el } of targets) {
+            if (el.getBoundingClientRect().top <= innerHeight * 0.4) current = link;
+          }
+          if (atEnd && scrollY > 0 && targets.length) current = targets[targets.length - 1].link;
+          setCurrent(current);
+        };
+        sync();
+        window.addEventListener(
+          "scroll",
+          () => {
+            if (!frame) frame = requestAnimationFrame(sync);
+          },
+          { passive: true, signal },
+        );
+      }
+    }
+
+    cleanup = () => {
+      controller.abort();
+      observers.forEach((observer) => observer.disconnect());
+    };
+  }
+
+  document.addEventListener("astro:after-swap", () => {
+    const stored = localStorage.getItem("motion");
+    const paused = stored
+      ? stored === "paused"
+      : matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.documentElement.toggleAttribute("data-motion-paused", paused);
+  });
+  document.addEventListener("astro:page-load", setupHeader);
+</script>

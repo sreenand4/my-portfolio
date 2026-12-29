@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { House, ArrowLeft } from "@lucide/astro";
+import { withBase } from "../utils/url";
 
 interface Props {
   error?: unknown;
@@ -26,63 +27,56 @@ if (error instanceof Error) {
   title="500 - Server Error | Bloomfolio"
   description="An error occurred while processing your request."
 >
-  <div class="min-h-screen flex items-center justify-center px-4 py-20">
-    <div class="text-center max-w-2xl mx-auto">
-      <!-- Large 500 Number -->
-      <h1 class="text-9xl font-bold text-error mb-4 animate-pulse">500</h1>
+  <main class="container-page flex-1 flex items-center justify-center py-12 md:py-20">
+    <div class="text-center max-w-2xl mx-auto w-full">
+      <h1 class="text-8xl sm:text-9xl font-bold text-error mb-4 motion-safe:animate-pulse">500</h1>
 
-      <!-- Error Title -->
-      <h2 class="text-4xl font-bold mb-4">Server Error</h2>
+      <h2 class="section-heading mb-4">Server Error</h2>
 
-      <!-- Error Description -->
-      <p class="text-xl mb-8 text-base-content/70">
+      <p class="text-lg sm:text-xl mb-8 muted">
         {displayMessage}
         <br />
         Please try again later or contact support if the problem persists.
       </p>
 
-      <!-- Divider -->
       <div class="divider"></div>
 
-      <!-- Action Buttons -->
-      <div class="flex gap-4 justify-center flex-wrap mt-8">
-        <a href="/" class="btn btn-primary gap-2">
-          <House class="size-5" />
+      <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center sm:flex-wrap mt-8">
+        <a href={withBase("/")} class="btn btn-primary gap-2">
+          <House class="size-5" aria-hidden="true" />
           Go Home
         </a>
-        <button onclick="history.back()" class="btn btn-outline gap-2">
-          <ArrowLeft class="size-5" />
+        <button type="button" onclick="history.back()" class="btn btn-outline gap-2">
+          <ArrowLeft class="size-5" aria-hidden="true" />
           Go Back
         </button>
       </div>
 
-      <!-- Note about SSR -->
-      <div class="mt-12 p-4 bg-base-200 rounded-lg">
-        <p class="text-sm text-base-content/60">
+      <div class="mt-10 p-4 bg-base-200 rounded-lg">
+        <p class="text-sm muted">
           <strong>Note:</strong> This error page is only active when using Server-Side
           Rendering (SSR). Currently, Bloomfolio is configured for static generation.
         </p>
       </div>
 
-      <!-- Helpful Links -->
       <div class="mt-8">
-        <p class="text-sm text-base-content/60 mb-4">Need help?</p>
-        <div class="flex gap-3 justify-center flex-wrap text-sm">
-          <a href="/#contact" class="link link-hover">Contact</a>
-          <span class="text-base-content/30">•</span>
+        <p class="text-sm muted mb-2">Need help?</p>
+        <div class="flex gap-1 justify-center items-center flex-wrap text-sm">
+          <a href={withBase("/#contact")} class="link link-hover tap-link">Contact</a>
+          <span class="text-base-content/30" aria-hidden="true">•</span>
           <a
-            href="/blog/guides/bloomfolio-complete-guide"
-            class="link link-hover">Documentation</a
+            href={withBase("/blog/guides/bloomfolio-complete-guide/")}
+            class="link link-hover tap-link">Documentation</a
           >
-          <span class="text-base-content/30">•</span>
+          <span class="text-base-content/30" aria-hidden="true">•</span>
           <a
             href="https://github.com/lauroguedes/bloomfolio/issues"
             target="_blank"
             rel="noopener noreferrer"
-            class="link link-hover">Report Issue</a
+            class="link link-hover tap-link">Report Issue</a
           >
         </div>
       </div>
     </div>
-  </div>
+  </main>
 </Layout>

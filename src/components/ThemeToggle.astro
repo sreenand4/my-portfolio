@@ -2,8 +2,8 @@
 // Theme toggle component for switching between light and dark modes
 ---
 
-<label class="swap swap-rotate">
-  <input type="checkbox" class="theme-controller" value="dark" />
+<label class="swap swap-rotate btn btn-ghost btn-circle">
+  <input type="checkbox" class="theme-controller" value="dark" aria-label="Dark theme" />
 
   <!-- sun icon -->
   <svg
@@ -26,20 +26,16 @@
   </svg>
 </label>
 
-<script is:inline>
-  // Set theme on page load based on localStorage or system preference
+<script>
   function setTheme() {
     const theme = localStorage.getItem("theme") || "dark";
     document.documentElement.setAttribute("data-theme", theme);
-    const toggle = document.querySelector(".theme-controller");
-    if (toggle) {
-      toggle.checked = theme === "dark";
-    }
+    const toggle = document.querySelector<HTMLInputElement>(".theme-controller");
+    if (toggle) toggle.checked = theme === "dark";
   }
 
-  // Update theme when toggle is clicked
   document.addEventListener("change", (e) => {
-    const target = e.target;
+    const target = e.target as HTMLInputElement;
     if (target.classList.contains("theme-controller")) {
       const theme = target.checked ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", theme);
@@ -47,9 +43,6 @@
     }
   });
 
-  // Run on page load
   setTheme();
-
-  // Run after view transitions
   document.addEventListener("astro:after-swap", setTheme);
 </script>

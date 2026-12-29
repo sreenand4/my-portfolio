@@ -58,6 +58,14 @@ const TextType = ({
   const [isDeleting, setIsDeleting] = useState(false);
   const [currentTextIndex, setCurrentTextIndex] = useState(0);
   const [isVisible, setIsVisible] = useState(!startOnVisible);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setPaused(document.documentElement.hasAttribute('data-motion-paused'));
+    sync();
+    window.addEventListener('motionchange', sync);
+    return () => window.removeEventListener('motionchange', sync);
+  }, []);
   const cursorRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLElement>(null);
 
@@ -93,20 +101,23 @@ const TextType = ({
   }, [startOnVisible]);
 
   useEffect(() => {
-    if (showCursor && cursorRef.current) {
+    if (showCursor && !paused && cursorRef.current) {
       gsap.set(cursorRef.current, { opacity: 1 });
-      gsap.to(cursorRef.current, {
+      const blink = gsap.to(cursorRef.current, {
         opacity: 0,
         duration: cursorBlinkDuration,
         repeat: -1,
         yoyo: true,
         ease: 'power2.inOut'
       });
+      return () => {
+        blink.kill();
+      };
     }
-  }, [showCursor, cursorBlinkDuration]);
+  }, [showCursor, cursorBlinkDuration, paused]);
 
   useEffect(() => {
-    if (!isVisible) return;
+    if (!isVisible || paused) return;
 
     let timeout: ReturnType<typeof setTimeout>;
     const currentText = textArray[currentTextIndex];
@@ -170,6 +181,7 @@ const TextType = ({
     loop,
     initialDelay,
     isVisible,
+    paused,
     reverseMode,
     variableSpeed,
     onSentenceComplete
@@ -185,17 +197,26 @@ const TextType = ({
       className: `text-type ${className}`,
       ...props
     },
-    <span className="text-type__content" style={{ color: getCurrentTextColor() || 'inherit' }}>
-      {displayedText}
-    </span>,
-    showCursor && (
-      <span
-        ref={cursorRef}
-        className={`text-type__cursor ${cursorClassName} ${shouldHideCursor ? 'text-type__cursor--hidden' : ''}`}
-      >
-        {cursorCharacter}
+    <span className="text-type__sr">{textArray[0]}</span>,
+    ...textArray.map((phrase, index) => (
+      <span key={index} className="text-type__sizer" aria-hidden="true">
+        {phrase}
+        {showCursor && <span className="text-type__cursor">{cursorCharacter}</span>}
       </span>
-    )
+    )),
+    <span className="text-type__line" aria-hidden="true">
+      <span className="text-type__content" style={{ color: getCurrentTextColor() || 'inherit' }}>
+        {paused ? textArray[currentTextIndex] : displayedText}
+      </span>
+      {showCursor && !paused && (
+        <span
+          ref={cursorRef}
+          className={`text-type__cursor ${cursorClassName} ${shouldHideCursor ? 'text-type__cursor--hidden' : ''}`}
+        >
+          {cursorCharacter}
+        </span>
+      )}
+    </span>
   );
 };
 

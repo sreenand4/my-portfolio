@@ -31,9 +31,9 @@ const tweetUrl = `https://twitter.com/${tweetUsername}/status/${tweetId}`;
 const embedId = `tweet-${tweetId}`;
 ---
 
-<div class="twitter-embed my-6">
+<div class="twitter-embed my-6 max-w-full overflow-x-auto">
   <blockquote class="twitter-tweet" data-theme="dark">
-    <a href={tweetUrl}></a>
+    <a href={tweetUrl}>View post on X</a>
   </blockquote>
 </div>
 

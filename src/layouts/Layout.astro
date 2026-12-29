@@ -1,11 +1,11 @@
 ---
 import "../styles/global.css";
-import ThemeToggle from "../components/ThemeToggle.astro";
-import ThemeSelector from "../components/ThemeSelector.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import FabFlower from "../components/FabFlower.astro";
 import LiquidEther from "../components/LiquidEther.jsx";
 import { ClientRouter } from "astro:transitions";
 import { siteConfig } from "../config";
+import { withBase } from "../utils/url";
 
 interface Props {
   title?: string;
@@ -39,17 +39,31 @@ const pageTransition = {
 };
 
 const origin = Astro.url.origin;
+const ogImage = `${origin}${withBase("/images/og_home.png")}`;
 ---
 
 <!doctype html>
-<html lang="en" transition:animate={pageTransition}>
+<html lang="en" data-theme="dark" transition:animate={pageTransition}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="text-scale" content="scale" />
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        root.setAttribute("data-theme", localStorage.getItem("theme") || "dark");
+        const motion = localStorage.getItem("motion");
+        const paused = motion
+          ? motion === "paused"
+          : matchMedia("(prefers-reduced-motion: reduce)").matches;
+        root.toggleAttribute("data-motion-paused", paused);
+      })();
+    </script>
 
     <!-- View Transitions -->
     <ClientRouter />
@@ -58,26 +72,27 @@ const origin = Astro.url.origin;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={origin} />
-    <meta property="og:image" content={`${origin}/images/og_home.png`} />
+    <meta property="og:url" content={Astro.url.href} />
+    <meta property="og:image" content={ogImage} />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={`${origin}/images/og_home.png`} />
+    <meta name="twitter:image" content={ogImage} />
   </head>
-  <body class="min-h-screen">
-    <!-- Theme Controls - Fixed Position -->
-    <div class="fixed top-4 right-4 z-50">
-      {siteConfig.enableThemeSelector ? <ThemeSelector /> : <ThemeToggle />}
-    </div>
+  <body class="min-h-dvh flex flex-col">
+    <a href="#content" class="skip-link">Skip to content</a>
 
-    <div class="fixed inset-0 -z-10 h-full w-full">
+    <div class="site-backdrop" aria-hidden="true" transition:persist="backdrop">
       <LiquidEther client:only="react" />
     </div>
 
-    <slot />
+    <SiteHeader />
+
+    <div id="content" tabindex="-1" class="flex-1 flex flex-col">
+      <slot />
+    </div>
 
     {
       siteConfig.extraLinks.enable && (
@@ -85,10 +100,32 @@ const origin = Astro.url.origin;
       )
     }
 
-    <!-- Smooth Scroll -->
     <style is:global>
-      html {
-        scroll-behavior: smooth;
+      .site-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: -10;
+        pointer-events: none;
+        opacity: 0.55;
+      }
+      @media (min-width: 48rem) {
+        .site-backdrop {
+          opacity: 1;
+        }
+      }
+      html[data-motion-paused] .site-backdrop {
+        background:
+          radial-gradient(40rem 30rem at 85% 10%, rgb(82 39 255 / 0.22), transparent 70%),
+          radial-gradient(30rem 24rem at 10% 90%, rgb(255 159 252 / 0.12), transparent 70%);
+      }
+      html[data-motion-paused] .liquid-ether-container {
+        visibility: hidden;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        html {
+          animation: pageLoadBlurFade 0.3s ease-in-out both;
+        }
       }
 
       /* Initial Page Load Blur-Fade Animation */
@@ -99,13 +136,8 @@ const origin = Astro.url.origin;
         }
         100% {
           opacity: 1;
-          filter: blur(0px);
+          filter: none;
         }
-      }
-
-      html {
-        animation: pageLoadBlurFade 0.3s ease-in-out;
-        animation-fill-mode: both;
       }
 
       /* Blur Fade View Transitions (for page-to-page navigation) */

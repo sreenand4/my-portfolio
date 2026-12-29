@@ -1,0 +1,36 @@
+---
+import { Pause, Play } from "@lucide/astro";
+---
+
+<button type="button" class="motion-toggle" hidden>
+  <Pause class="motion-pause size-5 shrink-0" aria-hidden="true" />
+  <Play class="motion-play size-5 shrink-0" aria-hidden="true" />
+  <span class="motion-label">Pause animations</span>
+</button>
+
+<style>
+  .motion-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .motion-toggle[hidden] {
+    display: none;
+  }
+  .motion-toggle:hover {
+    background-color: color-mix(in oklab, var(--color-base-content) 8%, transparent);
+  }
+  .motion-toggle .motion-play,
+  .motion-toggle[data-paused] .motion-pause {
+    display: none;
+  }
+  .motion-toggle[data-paused] .motion-play {
+    display: block;
+  }
+</style>

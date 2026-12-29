@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from "astro:content";
-import { ArrowUpRight } from "@lucide/astro";
+import { ArrowUpRight, ChevronDown } from "@lucide/astro";
 
 interface Props {
   collection: "work" | "education";
@@ -63,161 +63,269 @@ function formatPeriod(startDate: Date, endDate?: Date) {
 const entriesWithContent = await Promise.all(
   sortedEntries.map(async (entry) => {
     const { Content } = await render(entry);
-    return { entry, Content };
+    return { entry, Content, hasBody: Boolean(entry.body?.trim()) };
   }),
 );
+
+const accent = `var(--color-${color})`;
+const linkLabel = collection === "work" ? "View Company" : "View Institution";
 ---
 
-<section id={collection} class={`py-20 px-4 bg-${backgroundColor}`}>
-  <div class={`mx-auto ${variant === "timeline" ? "max-w-4xl" : "max-w-4xl"}`}>
-    <div class="text-center mb-12">
-      <h2 class="text-4xl font-bold">{sectionTitle}</h2>
-      {
-        sectionSubtitle && (
-          <p class="text-base-content/70 mt-2">{sectionSubtitle}</p>
-        )
-      }
-    </div>
+<section
+  id={collection}
+  tabindex="-1"
+  class={`section bg-${backgroundColor}`}
+  style={`--accent: ${accent}`}>
+  <div class="container-page">
+    <div class="max-w-4xl mx-auto">
+      <div class="mb-6 md:mb-10 md:text-center">
+        <h2 class="section-heading">{sectionTitle}</h2>
+        {
+          sectionSubtitle && (
+            <p class="muted mt-2">{sectionSubtitle}</p>
+          )
+        }
+      </div>
 
-    {
-      variant === "timeline" ? (
-        <ul class="timeline timeline-vertical timeline-snap-icon">
-          {entriesWithContent.map(({ entry, Content }, index) => (
-            <li>
-              {index > 0 && <hr class="bg-base-100" />}
-              <div class="timeline-middle">
-                <IconComponent class={`size-5 text-${color} mx-3 my-1`} />
-              </div>
-              <div
-                class={`timeline-${index % 2 === 0 ? "start" : "end"} pt-3 mb-10`}>
-                <time
-                  class={`font-mono text-sm text-base-content/70 block italic ${index % 2 === 0 ? "text-end" : ""}`}>
-                  {formatPeriod(entry.data.startDate, entry.data.endDate)}
-                </time>
-                <div class="card bg-base-100/50 backdrop-blur-md border border-white/20 shadow-xl mt-2 transition-all duration-300 hover:shadow-primary/5 hover:border-primary/20 hover:scale-[1.01] rounded-3xl">
-                  <div class="card-body">
-                    <div class="flex items-center gap-4 mb-2">
-                      {entry.data.logo && (
-                        <div class="avatar">
-                          <div class="w-12 mask mask-squircle">
-                            <img src={entry.data.logo} alt={entry.data.title} />
+      {
+        variant === "timeline" ? (
+          <ol class="work-timeline">
+            {entriesWithContent.map(({ entry, Content }, index) => {
+              const status = getStatus(entry.data.startDate, entry.data.endDate);
+              return (
+                <li class={index % 2 === 0 ? "is-start" : "is-end"}>
+                  <span class="marker" aria-hidden="true">
+                    <IconComponent class="size-4 accent-text" />
+                  </span>
+                  <div class="entry">
+                    <time class="font-mono text-sm muted block mb-2">
+                      {formatPeriod(entry.data.startDate, entry.data.endDate)}
+                    </time>
+                    <article class="card surface surface-hover">
+                      <div class="card-body">
+                        <div class="flex items-start gap-3">
+                          {entry.data.logo && (
+                            <div class="avatar shrink-0">
+                              <div class="w-12 mask mask-squircle">
+                                <img src={entry.data.logo} alt="" loading="lazy" />
+                              </div>
+                            </div>
+                          )}
+                          <div class="min-w-0 flex-1">
+                            <h3 class="text-lg font-bold leading-snug flex flex-wrap items-center gap-2">
+                              <span>{entry.data.title}</span>
+                              {status && (
+                                <span
+                                  class={`badge badge-sm ${
+                                    status === "Incoming" ? "badge-warning" : "badge-success"
+                                  }`}>
+                                  {status}
+                                </span>
+                              )}
+                            </h3>
+                            <p class="accent-text font-semibold mt-1">
+                              {entry.data.subtitle}
+                            </p>
                           </div>
                         </div>
-                      )}
-                      <div>
-                        <h3 class="card-title flex items-center gap-2">
-                          {entry.data.title}
-                          {getStatus(entry.data.startDate, entry.data.endDate) && (
-                            <span
-                              class={`badge badge-sm ${
-                                getStatus(entry.data.startDate, entry.data.endDate) === "Incoming"
-                                  ? "badge-warning"
-                                  : "badge-success"
-                              }`}>
-                              {getStatus(entry.data.startDate, entry.data.endDate)}
-                            </span>
-                          )}
-                        </h3>
-                        <p class={`text-${color} font-semibold`}>
-                          {entry.data.subtitle}
-                        </p>
+                        <div class="rich-text text-base-content/85 mt-1">
+                          <Content />
+                        </div>
+                        {entry.data.link && (
+                          <div class="mt-2">
+                            <a
+                              href={entry.data.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="btn btn-outline btn-sm gap-1.5 rounded-full"
+                              aria-label={`${linkLabel}: ${entry.data.title}`}>
+                              {linkLabel}
+                              <ArrowUpRight class="size-4" aria-hidden="true" />
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <ul class="surface overflow-clip divide-y divide-base-content/10">
+            {entriesWithContent.map(({ entry, Content, hasBody }) => {
+              const status = getStatus(entry.data.startDate, entry.data.endDate);
+              const summary = (
+                <div class="list-entry">
+                  {entry.data.logo && (
+                    <div class="avatar shrink-0">
+                      <div class="w-10 mask mask-squircle">
+                        <img src={entry.data.logo} alt="" loading="lazy" />
                       </div>
                     </div>
-                    <div class="prose prose-sm max-w-none text-base-content/80">
-                      <Content />
-                    </div>
-                    {entry.data.link && (
-                      <div class="card-actions justify-end mt-4">
+                  )}
+                  <div class="min-w-0 flex-1">
+                    <h3 class="font-bold text-base sm:text-lg leading-snug flex flex-wrap items-center gap-2">
+                      <span>{entry.data.title}</span>
+                      {status && (
+                        <span
+                          class={`badge badge-sm ${
+                            status === "Incoming" ? "badge-warning" : "badge-success"
+                          }`}>
+                          {status}
+                        </span>
+                      )}
+                    </h3>
+                    <p class="accent-text font-semibold text-sm sm:text-base mt-1">
+                      {entry.data.subtitle}
+                    </p>
+                    <p class="text-sm muted font-mono mt-2 md:hidden">
+                      {formatPeriod(entry.data.startDate, entry.data.endDate)}
+                    </p>
+                  </div>
+                  <p class="hidden md:block shrink-0 text-sm muted font-mono whitespace-nowrap">
+                    {formatPeriod(entry.data.startDate, entry.data.endDate)}
+                  </p>
+                </div>
+              );
+
+              return (
+                <li>
+                  {hasBody ? (
+                    <details class="group">
+                      <summary class="list-row-pad flex items-center gap-3 cursor-pointer list-none">
+                        <div class="min-w-0 flex-1">{summary}</div>
+                        <ChevronDown
+                          class="size-5 shrink-0 transition-transform group-open:rotate-180"
+                          aria-hidden="true"
+                        />
+                      </summary>
+                      <div class="px-4 sm:px-6 pb-4 sm:pb-6">
+                        <div class="rich-text text-base-content/85">
+                          <Content />
+                        </div>
+                        {entry.data.link && (
+                          <a
+                            href={entry.data.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-outline btn-sm gap-1.5 rounded-full mt-3"
+                            aria-label={`${linkLabel}: ${entry.data.title}`}>
+                            {linkLabel}
+                            <ArrowUpRight class="size-4" aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
+                    </details>
+                  ) : (
+                    <div class="list-row-pad flex items-start md:items-center gap-2 sm:gap-3">
+                      <div class="min-w-0 flex-1">{summary}</div>
+                      {entry.data.link && (
                         <a
                           href={entry.data.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          class="btn btn-circle btn-sm btn-ghost"
-                          aria-label={
-                            collection === "work"
-                              ? "View Company"
-                              : "View Institution"
-                          }>
-                          <ArrowUpRight class="size-5" />
+                          class="btn btn-circle btn-ghost shrink-0 -me-2"
+                          aria-label={`${linkLabel}: ${entry.data.title}`}
+                          title={linkLabel}>
+                          <ArrowUpRight class="size-5" aria-hidden="true" />
                         </a>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-              {index < entriesWithContent.length - 1 && (
-                <hr class="bg-base-100" />
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <ul class="list bg-base-100/50 backdrop-blur-md border border-white/20 rounded-box shadow-lg">
-          {entriesWithContent.map(({ entry, Content }, index) => (
-            <li class="border-b hover:opacity-85 transition-opacity border-white/10 last:border-b-0">
-              <details class="collapse">
-                <summary class="collapse-title pe-5">
-                  <div class="list-row p-0 items-center after:hidden">
-                    <div>
-                      {entry.data.logo && (
-                        <div class="avatar">
-                          <div class="w-10 mask mask-squircle">
-                            <img src={entry.data.logo} alt={entry.data.title} />
-                          </div>
-                        </div>
                       )}
                     </div>
-
-                    <div>
-                      <h3 class="font-bold text-lg flex items-center gap-2">
-                        {entry.data.title}
-                        {getStatus(entry.data.startDate, entry.data.endDate) && (
-                          <span
-                            class={`badge badge-sm ${
-                              getStatus(entry.data.startDate, entry.data.endDate) === "Incoming"
-                                ? "badge-warning"
-                                : "badge-success"
-                            }`}>
-                            {getStatus(entry.data.startDate, entry.data.endDate)}
-                          </span>
-                        )}
-                      </h3>
-                      <p class={`text-${color} font-semibold text-sm`}>
-                        {entry.data.subtitle}
-                      </p>
-                    </div>
-
-                    <div class="text-sm text-base-content/70 font-mono whitespace-nowrap">
-                      {formatPeriod(entry.data.startDate, entry.data.endDate)}
-                    </div>
-                  </div>
-                </summary>
-
-                <div class="collapse-content">
-                  <div class="prose prose-sm max-w-none text-base-content/80">
-                    <Content />
-                  </div>
-                  {entry.data.link && (
-                    <div class="flex justify-end">
-                      <a
-                        href={entry.data.link}
-                        target="_blank"
-                        class="btn btn-circle btn-sm btn-ghost"
-                        aria-label={
-                          collection === "work"
-                            ? "View Company"
-                            : "View Institution"
-                        }>
-                        <ArrowUpRight class="size-5" />
-                      </a>
-                    </div>
                   )}
-                </div>
-              </details>
-            </li>
-          ))}
-        </ul>
-      )
-    }
+                </li>
+              );
+            })}
+          </ul>
+        )
+      }
+    </div>
   </div>
 </section>
+
+<style>
+  .work-timeline {
+    --rail: 1.75rem;
+    position: relative;
+    display: grid;
+    gap: 1.75rem;
+  }
+  .work-timeline::before {
+    content: "";
+    position: absolute;
+    inset-block: 0.5rem 0;
+    inset-inline-start: calc(var(--rail) / 2 - 1px);
+    inline-size: 2px;
+    background: color-mix(in oklab, var(--color-base-content) 15%, transparent);
+  }
+  .work-timeline > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .marker {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: var(--rail);
+    block-size: var(--rail);
+    border-radius: 999px;
+    background: var(--color-base-100);
+    border: 1px solid color-mix(in oklab, var(--accent) 50%, transparent);
+  }
+  .entry {
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 56rem) {
+    .work-timeline {
+      --rail: 2.25rem;
+      gap: 2rem;
+    }
+    .work-timeline::before {
+      inset-inline-start: calc(50% - 1px);
+    }
+    .work-timeline > li {
+      grid-template-columns: minmax(0, 1fr) var(--rail) minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+    .marker {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .is-start .entry {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .is-start time {
+      text-align: end;
+    }
+    .is-end .entry {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+
+  .list-row-pad {
+    padding: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .list-row-pad {
+      padding: 1.25rem 1.5rem;
+    }
+  }
+  .list-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .list-entry {
+      align-items: center;
+    }
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

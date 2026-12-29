@@ -1,15 +1,26 @@
 ---
-import { MessageCircleCode, Pickaxe } from "@lucide/astro";
+import { MessageCircleCode } from "@lucide/astro";
+import { siteConfig } from "../config";
 ---
 
-<footer class="footer footer-horizontal footer-center bg-base-200 py-10">
-  <aside>
-    <MessageCircleCode class="inline-block size-15 mb-10" />
-    <p class="max-w-xl m-auto text-lg">
-      Want to chat? Send a message to sreenand6@gmail.com!
+<footer id="contact" tabindex="-1" class="contact bg-base-200 text-center">
+  <div class="container-page flex flex-col items-center gap-4">
+    <MessageCircleCode class="size-12 md:size-14" aria-hidden="true" />
+    <h2 class="sr-only">Contact</h2>
+    <p class="max-w-xl text-base sm:text-lg">
+      Want to chat? Send a message to{" "}
+      <a href={`mailto:${siteConfig.email}`} class="link accent-text font-semibold inline-block max-w-full break-words py-1"
+        >{siteConfig.email}</a
+      >!
     </p>
-    <p class="text-base-content/60">
+    <p class="muted text-sm">
       Copyright © {new Date().getFullYear()}
     </p>
-  </aside>
+  </div>
 </footer>
+
+<style>
+  .contact {
+    padding-block: 2.5rem max(2.5rem, env(safe-area-inset-bottom));
+  }
+</style>

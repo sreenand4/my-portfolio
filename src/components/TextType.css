@@ -1,10 +1,30 @@
 .text-type {
-    display: inline-block;
+    display: grid;
     white-space: pre-wrap;
+    text-wrap-style: auto;
+}
+
+.text-type__sizer,
+.text-type__line {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+}
+
+.text-type__sizer {
+    visibility: hidden;
+}
+
+.text-type__sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .text-type__cursor {
-    margin-left: 0.25rem;
+    margin-left: 0.15em;
     display: inline-block;
     opacity: 1;
 }

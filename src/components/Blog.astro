@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import BlogCard from "./BlogCard.astro";
 import { ArrowRight } from "@lucide/astro";
+import { withBase } from "../utils/url";
 
 const blogEntries = await getCollection("blog");
 
@@ -14,22 +15,22 @@ const sortedPosts = blogEntries.sort(
 const latestPosts = sortedPosts.slice(0, 3);
 ---
 
-<section id="blog" class="py-20 px-4 bg-base-300">
-  <div class="max-w-6xl mx-auto">
-    <div class="text-center mb-12">
-      <h2 class="text-4xl font-bold mb-4">Latest Blog Posts</h2>
-      <p class="text-lg text-base-content/70">
+<section id="blog" tabindex="-1" class="section bg-base-300">
+  <div class="container-page">
+    <div class="mb-6 md:mb-10 md:text-center">
+      <h2 class="section-heading mb-3">Latest Blog Posts</h2>
+      <p class="text-base sm:text-lg muted">
         Thoughts, insights, and tutorials on web development, design, and
         technology.
       </p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="card-grid">
       {latestPosts.map((post) => <BlogCard post={post} />)}
     </div>
 
-    <div class="text-center mt-12">
-      <a href="/blog" class="btn btn-primary gap-2">
+    <div class="text-center mt-8 md:mt-12">
+      <a href={withBase("/blog/")} class="btn btn-primary gap-2 w-full sm:w-auto">
         View All Posts
         <ArrowRight class="size-4" />
       </a>

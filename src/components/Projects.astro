@@ -2,7 +2,8 @@
 import { getCollection } from "astro:content";
 import { Image } from "astro:assets";
 import SkillBadge from "./SkillBadge.astro";
-import { ExternalLink, Eye } from "@lucide/astro";
+import { ExternalLink } from "@lucide/astro";
+import { withBase } from "../utils/url";
 
 const projectEntries = await getCollection("projects");
 
@@ -13,6 +14,9 @@ const sortedProjects = projectEntries.sort(
 
 // Get the latest project
 const project = sortedProjects[0];
+const projectHref = project
+  ? project.data.demoLink || withBase(`/projects/${project.id}/`)
+  : "";
 
 function formatPeriod(startDate: Date, endDate?: Date) {
   const options: Intl.DateTimeFormatOptions = {
@@ -27,46 +31,62 @@ function formatPeriod(startDate: Date, endDate?: Date) {
 }
 ---
 
-<section id="projects" class="py-20 px-4">
-  <div class="max-w-6xl mx-auto">
-    <div class="text-center mb-12">
-      <h2 class="text-4xl font-bold mb-4">Recent Works</h2>
-    </div>
+<section id="projects" tabindex="-1" class="section container-page">
+  <h2 class="section-heading mb-6 md:mb-10 md:text-center">Recent Works</h2>
 
-    {
-      project && (
-        <article class="card lg:card-side bg-base-100/50 backdrop-blur-md border border-white/20 shadow-2xl overflow-hidden transition-all duration-300 hover:shadow-primary/5 hover:border-primary/20 hover:scale-[1.01] rounded-3xl">
-          <div class="card-body lg:w-1/2 justify-center order-2 lg:order-1">
-            <h3 class="card-title text-3xl font-bold mb-2">
+  {
+    project && (
+      <div class="featured-wrap">
+        <article class="featured surface surface-hover overflow-clip">
+          <figure class="featured-media">
+            <a
+              href={projectHref}
+              target={project.data.demoLink ? "_blank" : "_self"}
+              rel={project.data.demoLink ? "noopener noreferrer" : undefined}
+              class="featured-link"
+              style={`--ratio: ${project.data.image.width / project.data.image.height}`}
+              tabindex="-1"
+              aria-hidden="true">
+              <Image
+                src={project.data.image}
+                alt=""
+                class="featured-image"
+                widths={[400, 600, 800]}
+                sizes="(min-width: 56rem) 28rem, 100vw"
+              />
+            </a>
+          </figure>
+          <div class="featured-body">
+            <time class="text-sm font-mono muted">
+              {formatPeriod(project.data.startDate, project.data.endDate)}
+            </time>
+            <h3 class="text-2xl md:text-3xl font-bold leading-tight mt-2 mb-3">
               <a
-                href={project.data.demoLink || `/projects/${project.id}`}
+                href={projectHref}
                 target={project.data.demoLink ? "_blank" : "_self"}
-                rel={project.data.demoLink ? "noopener noreferrer" : ""}
+                rel={project.data.demoLink ? "noopener noreferrer" : undefined}
                 class="hover:text-primary transition-colors">
                 {project.data.title}
               </a>
             </h3>
-            <time class="text-lg text-base-content/60 mb-2 block">
-              {formatPeriod(project.data.startDate, project.data.endDate)}
-            </time>
-            <h4 class="text-base-content/80 mb-4 leading-relaxed">
+            <p class="text-base-content/85 leading-relaxed mb-5">
               {project.data.description}
-            </h4>
+            </p>
 
-            <div class="flex flex-wrap gap-2 mb-4">
+            <div class="wrap-row mb-6">
               {project.data.skills.map((skill) => (
                 <SkillBadge skill={skill} />
               ))}
             </div>
 
-            <div class="card-actions justify-start gap-4">
+            <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3">
               {project.data.demoLink && (
                 <a
                   href={project.data.demoLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   class="btn btn-primary gap-2 rounded-full">
-                  <ExternalLink class="size-5" />
+                  <ExternalLink class="size-5" aria-hidden="true" />
                   View Live
                 </a>
               )}
@@ -75,8 +95,8 @@ function formatPeriod(startDate: Date, endDate?: Date) {
                   href={project.data.sourceLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn btn-ghost gap-2">
-                  <svg
+                  class="btn btn-outline gap-2 rounded-full">
+                  <svg aria-hidden="true"
                     xmlns="http://www.w3.org/2000/svg"
                     width="20"
                     height="20"
@@ -89,23 +109,60 @@ function formatPeriod(startDate: Date, endDate?: Date) {
               )}
             </div>
           </div>
-          <figure class="lg:w-1/2 order-1 lg:order-2 m-0 p-0">
-            <a
-              href={project.data.demoLink || `/projects/${project.id}`}
-              target={project.data.demoLink ? "_blank" : "_self"}
-              rel={project.data.demoLink ? "noopener noreferrer" : ""}
-              class="block h-full w-full">
-              <Image
-                src={project.data.image}
-                alt={project.data.title}
-                class="w-full h-full object-cover min-h-[250px]"
-                width={800}
-                height={100}
-              />
-            </a>
-          </figure>
         </article>
-      )
-    }
-  </div>
+      </div>
+    )
+  }
 </section>
+
+<style>
+  .featured-wrap {
+    container: featured / inline-size;
+  }
+  .featured {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .featured-media {
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 1rem 1rem 0;
+  }
+  .featured-link {
+    --max-h: 28rem;
+    display: block;
+    inline-size: min(100%, calc(var(--max-h) * var(--ratio)));
+    aspect-ratio: var(--ratio);
+    border-radius: 0.875rem;
+    overflow: clip;
+  }
+  .featured-image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .featured-body {
+    min-inline-size: 0;
+    padding: clamp(1.25rem, 0.75rem + 2.5cqi, 3rem);
+    align-self: center;
+  }
+  @container featured (min-width: 44rem) {
+    .featured {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .featured-media {
+      grid-column: 2;
+      grid-row: 1;
+      padding: 1.5rem;
+    }
+    .featured-body {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .featured-link {
+      --max-h: 36rem;
+      inline-size: min(40cqi, 26rem, calc(var(--max-h) * var(--ratio)));
+    }
+  }
+</style>
