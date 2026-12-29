@@ -85,7 +85,8 @@ export default function LiquidEther({
       }
       init(container) {
         this.container = container;
-        this.pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const coarse = window.matchMedia('(pointer: coarse)').matches;
+        this.pixelRatio = Math.min(window.devicePixelRatio || 1, coarse ? 1 : 2);
         this.resize();
         this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         this.renderer.autoClear = false;
@@ -147,9 +148,6 @@ export default function LiquidEther({
         if (!defaultView) return;
         this.listenerTarget = defaultView;
         this.listenerTarget.addEventListener('mousemove', this._onMouseMove);
-        this.listenerTarget.addEventListener('touchstart', this._onTouchStart, { passive: true });
-        this.listenerTarget.addEventListener('touchmove', this._onTouchMove, { passive: true });
-        this.listenerTarget.addEventListener('touchend', this._onTouchEnd);
         if (this.docTarget) {
           this.docTarget.addEventListener('mouseleave', this._onDocumentLeave);
         }
@@ -977,6 +975,7 @@ export default function LiquidEther({
       }
       start() {
         if (this.running) return;
+        if (document.documentElement.hasAttribute('data-motion-paused')) return;
         this.running = true;
         this._loop();
       }
@@ -1010,15 +1009,22 @@ export default function LiquidEther({
     // Ensure we don't init twice
     if (webglRef.current) return;
 
-    const webgl = new WebGLManager({
-      $wrapper: container,
-      autoDemo,
-      autoSpeed,
-      autoIntensity,
-      takeoverDuration,
-      autoResumeDelay,
-      autoRampDuration
-    });
+    const isMobile = window.matchMedia('(pointer: coarse), (max-width: 48rem)').matches;
+    let webgl;
+    try {
+      webgl = new WebGLManager({
+        $wrapper: container,
+        autoDemo,
+        autoSpeed,
+        autoIntensity,
+        takeoverDuration,
+        autoResumeDelay,
+        autoRampDuration
+      });
+    } catch {
+      // WebGL unavailable: the page keeps its plain background.
+      return;
+    }
     webglRef.current = webgl;
 
     const applyOptionsFromProps = () => {
@@ -1034,17 +1040,24 @@ export default function LiquidEther({
         iterations_viscous: iterationsViscous,
         iterations_poisson: iterationsPoisson,
         dt,
-        BFECC,
-        resolution,
+        BFECC: isMobile ? false : BFECC,
+        resolution: isMobile ? Math.min(resolution, 0.3) : resolution,
         isBounce
       });
-      if (resolution !== prevRes) {
+      if (sim.options.resolution !== prevRes) {
         sim.resize();
       }
     };
     applyOptionsFromProps();
 
     webgl.start();
+
+    const onMotionChange = (event) => {
+      if (!webglRef.current) return;
+      if (event.detail) webglRef.current.pause();
+      else if (isVisibleRef.current && !document.hidden) webglRef.current.start();
+    };
+    window.addEventListener('motionchange', onMotionChange);
 
     // IntersectionObserver to pause rendering when not visible
     const io = new IntersectionObserver(
@@ -1076,6 +1089,7 @@ export default function LiquidEther({
     resizeObserverRef.current = ro;
 
     return () => {
+      window.removeEventListener('motionchange', onMotionChange);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       if (resizeObserverRef.current) {
         try {
@@ -1130,8 +1144,8 @@ export default function LiquidEther({
       iterations_viscous: iterationsViscous,
       iterations_poisson: iterationsPoisson,
       dt,
-      BFECC,
-      resolution,
+      BFECC: window.matchMedia('(pointer: coarse), (max-width: 48rem)').matches ? false : BFECC,
+      resolution: window.matchMedia('(pointer: coarse), (max-width: 48rem)').matches ? Math.min(resolution, 0.3) : resolution,
       isBounce
     });
     if (webgl.autoDriver) {
@@ -1144,7 +1158,7 @@ export default function LiquidEther({
         webgl.autoDriver.mouse.takeoverDuration = takeoverDuration;
       }
     }
-    if (resolution !== prevRes) {
+    if (sim.options.resolution !== prevRes) {
       sim.resize();
     }
   }, [

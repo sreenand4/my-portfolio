@@ -1,0 +1,18 @@
+---
+import { ChevronLeft } from "@lucide/astro";
+import { withBase } from "../utils/url";
+
+interface Props {
+  href: string;
+  label: string;
+}
+
+const { href, label } = Astro.props;
+---
+
+<div class="mb-4 md:mb-6">
+  <a href={withBase(href)} class="btn btn-ghost gap-1 -ms-3 px-3">
+    <ChevronLeft class="size-5" aria-hidden="true" />
+    {label}
+  </a>
+</div>

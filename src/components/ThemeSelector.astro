@@ -1,5 +1,6 @@
 ---
 import { Palette } from "@lucide/astro";
+import MotionToggle from "./MotionToggle.astro";
 
 const themes = [
   { value: "light", label: "Light" },
@@ -11,67 +12,114 @@ const themes = [
 ];
 ---
 
-<div class="dropdown dropdown-end">
-  <div tabindex="0" role="button" class="btn btn-ghost btn-circle">
-    <Palette class="w-5 h-5" />
+<div class="theme-picker">
+  <button
+    type="button"
+    class="theme-button btn btn-ghost btn-circle"
+    popovertarget="theme-menu"
+    aria-controls="theme-menu"
+    aria-label="Change theme"
+    title="Change theme"
+  >
+    <Palette class="size-5" aria-hidden="true" />
+  </button>
+  <div id="theme-menu" class="header-popover theme-menu" popover="auto">
+    <fieldset>
+      <legend class="px-3 pt-2 pb-1 text-sm font-semibold muted">Theme</legend>
+      <ul>
+        {
+          themes.map((theme) => (
+            <li>
+              <label class="theme-option">
+                <input
+                  type="radio"
+                  name="theme"
+                  class="theme-controller radio radio-sm"
+                  value={theme.value}
+                />
+                <span>{theme.label}</span>
+                <span class="swatch" data-theme={theme.value} aria-hidden="true">
+                  <i class="bg-primary" />
+                  <i class="bg-secondary" />
+                  <i class="bg-accent" />
+                </span>
+              </label>
+            </li>
+          ))
+        }
+      </ul>
+    </fieldset>
+    <div class="motion-row">
+      <MotionToggle />
+    </div>
   </div>
-  <ul
-    tabindex="0"
-    class="dropdown-content menu bg-base-100 rounded-box z-[1] w-52 p-2 shadow-lg">
-    {
-      themes.map((theme) => (
-        <li>
-          <label class="flex items-center gap-2 cursor-pointer">
-            <input
-              type="radio"
-              name="theme"
-              class="theme-controller radio radio-sm"
-              value={theme.value}
-            />
-            <span>{theme.label}</span>
-          </label>
-        </li>
-      ))
-    }
-  </ul>
 </div>
 
-<script is:inline>
-  // Set theme on page load based on localStorage or system preference
+<style>
+  .theme-button {
+    anchor-name: --theme-button;
+  }
+  .theme-menu {
+    inset-block-start: var(--header-height);
+    inset-block-start: anchor(--theme-button bottom);
+    inline-size: min(15rem, calc(100% - 1.5rem));
+  }
+  .theme-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 2.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 0.75rem;
+    cursor: pointer;
+  }
+  .theme-option:hover,
+  .theme-option:has(:checked) {
+    background-color: color-mix(in oklab, var(--color-base-content) 8%, transparent);
+  }
+  .theme-option:has(:checked) {
+    font-weight: 700;
+  }
+  .swatch {
+    display: inline-flex;
+    gap: 2px;
+    margin-inline-start: auto;
+    padding: 3px;
+    border-radius: 999px;
+    background-color: var(--color-base-100);
+    border: 1px solid color-mix(in oklab, var(--color-base-content) 25%, transparent);
+  }
+  .swatch i {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 999px;
+  }
+  .motion-row {
+    margin-block-start: 0.5rem;
+    padding-block-start: 0.5rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent);
+  }
+</style>
+
+<script>
   function setTheme() {
-    const savedTheme = localStorage.getItem("theme");
-    let theme = savedTheme;
-
-    // If no saved theme, default to dark
-    if (!theme) {
-      theme = "dark";
-    }
-
-    // Apply theme to document
+    const theme = localStorage.getItem("theme") || "dark";
     document.documentElement.setAttribute("data-theme", theme);
-
-    // Set the correct radio button as checked
-    const radios = document.querySelectorAll(
-      'input[type="radio"][name="theme"]',
-    );
-    radios.forEach((radio) => {
-      radio.checked = radio.value === theme;
-    });
+    document
+      .querySelectorAll<HTMLInputElement>('input[type="radio"][name="theme"]')
+      .forEach((radio) => {
+        radio.checked = radio.value === theme;
+      });
   }
 
-  // Update theme when radio button is changed
   document.addEventListener("change", (e) => {
-    const target = e.target;
+    const target = e.target as HTMLInputElement;
     if (target.type === "radio" && target.name === "theme") {
-      const theme = target.value;
-      document.documentElement.setAttribute("data-theme", theme);
-      localStorage.setItem("theme", theme);
+      document.documentElement.setAttribute("data-theme", target.value);
+      localStorage.setItem("theme", target.value);
     }
   });
 
-  // Run on page load
   setTheme();
-
-  // Run after view transitions
   document.addEventListener("astro:after-swap", setTheme);
 </script>

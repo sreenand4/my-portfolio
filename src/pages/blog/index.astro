@@ -3,6 +3,8 @@ import Layout from "../../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 import { Image } from "astro:assets";
 import SkillBadge from "../../components/SkillBadge.astro";
+import BackLink from "../../components/BackLink.astro";
+import { withBase } from "../../utils/url";
 
 const blogPosts = await getCollection("blog");
 
@@ -24,79 +26,59 @@ function formatDate(date: Date) {
   title="Blog - Bloomfolio"
   description="Read my latest blog posts and articles"
 >
-  <main class="max-w-6xl mx-auto px-4 py-20">
-    <!-- Header -->
-    <div class="text-center mb-16">
-      <h1 class="text-5xl font-bold mb-4">Blog</h1>
-      <p class="text-xl text-base-content/70">
+  <main class="container-page py-6 md:py-12">
+    <BackLink href="/" label="Back to Home" />
+
+    <header class="mb-8 md:mb-12 md:text-center">
+      <h1 class="page-heading mb-3">Blog</h1>
+      <p class="text-base sm:text-xl muted max-w-2xl md:mx-auto">
         Thoughts, stories, and ideas about development, design, and technology.
       </p>
-    </div>
+    </header>
 
-    <!-- Back to Home -->
-    <div class="mb-8">
-      <a href="/" class="btn btn-ghost btn-sm">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="m15 18-6-6 6-6"></path>
-        </svg>
-        Back to Home
-      </a>
-    </div>
-
-    <!-- Blog Posts Grid -->
     {
       sortedPosts.length === 0 ? (
-        <div class="text-center py-20">
-          <p class="text-2xl text-base-content/60">
-            No blog posts yet. Check back soon!
-          </p>
+        <div class="text-center py-16">
+          <p class="text-xl muted">No blog posts yet. Check back soon!</p>
         </div>
       ) : (
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {sortedPosts.map((post) => (
-            <article class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow">
-              <figure class="aspect-video">
-                <Image
-                  src={post.data.image}
-                  alt={post.data.title}
-                  class="w-full h-full object-cover"
-                  width={600}
-                  height={400}
-                />
-              </figure>
-              <div class="card-body">
-                <time class="text-sm text-base-content/60">
-                  {formatDate(post.data.publishDate)}
-                </time>
-                <h2 class="card-title hover:text-primary transition-colors">
-                  <a href={`/blog/${post.id}`}>{post.data.title}</a>
-                </h2>
-                <p class="text-base-content/80">{post.data.description}</p>
-                {post.data.tags && post.data.tags.length > 0 && (
-                  <div class="flex flex-wrap gap-2 mt-2">
-                    {post.data.tags.map((tag) => (
-                      <SkillBadge skill={tag} />
-                    ))}
+        <div class="card-grid">
+          {sortedPosts.map((post) => {
+            const href = withBase(`/blog/${post.id}/`);
+            return (
+              <article class="card surface surface-hover overflow-clip">
+                <figure class="aspect-video overflow-clip">
+                  <Image
+                    src={post.data.image}
+                    alt={post.data.title}
+                    class="w-full h-full object-cover"
+                    width={640}
+                  />
+                </figure>
+                <div class="card-body">
+                  <time class="text-sm muted" datetime={post.data.publishDate.toISOString()}>
+                    {formatDate(post.data.publishDate)}
+                  </time>
+                  <h2 class="text-xl font-bold leading-snug">
+                    <a href={href} class="hover:text-primary transition-colors">{post.data.title}</a>
+                  </h2>
+                  <p class="text-base-content/85 leading-relaxed">{post.data.description}</p>
+                  {post.data.tags && post.data.tags.length > 0 && (
+                    <div class="wrap-row mt-2">
+                      {post.data.tags.map((tag) => (
+                        <SkillBadge skill={tag} />
+                      ))}
+                    </div>
+                  )}
+                  <div class="mt-auto pt-4">
+                    <a href={href} class="btn btn-primary" aria-label={`Read More: ${post.data.title}`}>
+                      Read More
+                    </a>
                   </div>
-                )}
-                <div class="card-actions justify-end mt-4">
-                  <a href={`/blog/${post.id}`} class="btn btn-primary btn-sm">
-                    Read More
-                  </a>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       )
     }

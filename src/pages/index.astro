@@ -13,14 +13,14 @@ import { siteConfig } from "../config";
 
 // Load about content
 const aboutEntry = await getEntry("about", "about");
-const { Content: AboutContent } = await render(aboutEntry);
+const AboutContent = aboutEntry ? (await render(aboutEntry)).Content : null;
 ---
 
 <Layout
   title={`${siteConfig.name} - Portfolio`}
   description={siteConfig.description}
 >
-  <main>
+  <main class="flex-1">
     <!-- Hero Section (Always visible) -->
     <Hero
       name={siteConfig.name}
@@ -34,7 +34,7 @@ const { Content: AboutContent } = await render(aboutEntry);
 
     <!-- About Section -->
     {
-      siteConfig.sections.about && (
+      siteConfig.sections.about && aboutEntry && AboutContent && (
         <About
           title={aboutEntry.data.title}
           photo={aboutEntry.data.photo}
@@ -79,8 +79,8 @@ const { Content: AboutContent } = await render(aboutEntry);
 
     <!-- Hackathons Section -->
     {siteConfig.sections.hackathons && <Hackathons />}
-
-    <!-- Contact Section -->
-    {siteConfig.sections.contact && <Contact />}
   </main>
+
+  <!-- Contact Section -->
+  {siteConfig.sections.contact && <Contact />}
 </Layout>

@@ -25,11 +25,11 @@ function formatPeriod(startDate: Date, endDate?: Date) {
 }
 ---
 
-<section id="hackathons" class="py-20 px-4">
+<section id="hackathons" tabindex="-1" class="section container-page">
   <div class="max-w-4xl mx-auto">
-    <div class="text-center mb-12">
-      <h2 class="text-4xl font-bold mb-4">I like building things</h2>
-      <p class="text-lg text-base-content/70">
+    <div class="mb-6 md:mb-10 md:text-center">
+      <h2 class="section-heading mb-3">I like building things</h2>
+      <p class="text-base sm:text-lg muted">
         During my time in university, I attended multiple hackathons. People
         from around the country would come together and build incredible things
         in 2-3 days. It was eye-opening to see the endless possibilities brought
@@ -40,9 +40,9 @@ function formatPeriod(startDate: Date, endDate?: Date) {
     <div class="space-y-6">
       {
         sortedHackathons.map((hackathon) => (
-          <div class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow">
+          <div class="card surface surface-hover">
             <div class="card-body">
-              <div class="flex items-start gap-4">
+              <div class="flex flex-col sm:flex-row items-start gap-4">
                 {hackathon.data.logo && (
                   <div class="avatar flex-shrink-0">
                     <div class="w-16 h-16 rounded">
@@ -53,15 +53,15 @@ function formatPeriod(startDate: Date, endDate?: Date) {
                     </div>
                   </div>
                 )}
-                <div class="flex-1">
-                  <time class="text-sm text-base-content/60">
+                <div class="flex-1 min-w-0">
+                  <time class="text-sm muted">
                     {formatPeriod(
                       hackathon.data.startDate,
                       hackathon.data.endDate
                     )}
                   </time>
                   <h3 class="card-title mt-1">{hackathon.data.title}</h3>
-                  <p class="text-sm text-primary font-semibold">
+                  <p class="text-sm accent-text font-semibold">
                     {hackathon.data.location}
                   </p>
                   <p class="text-base-content/80 mt-3">
